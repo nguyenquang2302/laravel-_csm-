@@ -2,18 +2,23 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_home_redirects_to_admin(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertRedirect('/admin');
+    }
 
-        $response->assertStatus(200);
+    public function test_guest_cannot_access_session_page(): void
+    {
+        $this->get('/admin/session-time-simulation')->assertRedirect('/admin/login');
+    }
+
+    public function test_old_public_routes_are_removed(): void
+    {
+        $this->get('/mua-key')->assertNotFound();
+        $this->post('/api/mb/payment')->assertNotFound();
     }
 }

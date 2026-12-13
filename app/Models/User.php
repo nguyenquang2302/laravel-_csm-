@@ -2,33 +2,23 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Filament\Models\Contracts\FilamentUser;
 
 class User extends Authenticatable implements FilamentUser
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'role',
-    ];
+    protected $fillable = ['name', 'email', 'password', 'role'];
 
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
     }
 
     public function isAdmin(): bool
@@ -36,34 +26,8 @@ class User extends Authenticatable implements FilamentUser
         return $this->role === 'admin';
     }
 
-    public function isUser(): bool
+    public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role === 'user';
+        return $panel->getId() === 'admin' && $this->isAdmin();
     }
-
-    // public function canAccessPanel(\Filament\Panel $panel): bool { return $this->role === 'admin'; }
-    
-    public function canAccessPanel(\Filament\Panel $panel): bool
-    {
-        return $this->role === 'admin';
-    }
-
-    public function rechargeKeys()
-    {
-        return $this->hasMany(
-            \App\Models\RechargeKey::class,
-            'SoldUserId',
-            'id'
-        );
-    }
-
-    public function orders()
-    {
-        return $this->hasMany(
-            \App\Models\Order::class,
-            'user_id',
-            'id'
-        );
-    }
-
 }

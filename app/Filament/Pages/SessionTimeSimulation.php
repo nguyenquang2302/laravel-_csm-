@@ -7,7 +7,9 @@ use Filament\Pages\Page;
 
 class SessionTimeSimulation extends Page
 {
-    protected static ?string $title = 'Mô phỏng khung giờ phiên chơi';
+    protected static ?string $title = 'Chuẩn hóa dữ liệu';
+
+    protected static ?string $navigationLabel = 'Chuẩn hóa dữ liệu';
 
     protected string $view = 'filament.pages.session-time-simulation';
 
